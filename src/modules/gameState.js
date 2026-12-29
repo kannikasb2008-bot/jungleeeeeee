@@ -9,7 +9,7 @@ export function createGameState() {
   return {
     current: GAME_STATES.PLAYING,
     cluesFound: 0,
-    totalClues: 3,
+    totalClues: 4,
     elapsedTime: 0,
 
     setState(nextState) {

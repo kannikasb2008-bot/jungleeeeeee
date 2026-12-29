@@ -1,6 +1,7 @@
 import { createGameState, GAME_STATES } from './modules/gameState.js';
 import { createPlayer } from './modules/player.js';
 import { createHouses } from './modules/houses.js';
+import { createEnvironment } from './modules/environment.js';
 import { resolvePlayerCollisions } from './modules/collision.js';
 import { createInvestigationSystem } from './modules/investigation.js';
 import { createHUD } from './modules/hud.js';
@@ -18,6 +19,7 @@ const input = new Set();
 const gameState = createGameState();
 const player = createPlayer();
 const houses = createHouses();
+const environment = createEnvironment(CANVAS_WIDTH, CANVAS_HEIGHT);
 const investigation = createInvestigationSystem();
 const hud = createHUD();
 
@@ -41,20 +43,25 @@ function update(dt) {
   if (gameState.current !== GAME_STATES.PLAYING) return;
 
   gameState.elapsedTime += dt;
+  environment.update(dt);
   player.update(dt, input);
-  resolvePlayerCollisions(player, houses.list, CANVAS_WIDTH, CANVAS_HEIGHT);
+  resolvePlayerCollisions(
+    player,
+    [...houses.list, ...environment.colliders],
+    CANVAS_WIDTH,
+    CANVAS_HEIGHT
+  );
   investigation.update(player, houses.list);
 }
 
 function render() {
   ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-  // Ground background
-  ctx.fillStyle = '#1b222c';
-  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
+  environment.renderGround(ctx);
+  environment.renderProps(ctx);
   houses.render(ctx);
   player.render(ctx);
+  environment.renderAtmosphere(ctx, player);
   hud.render(ctx, gameState, investigation, CANVAS_WIDTH, CANVAS_HEIGHT);
 }
 
